@@ -8,7 +8,7 @@ export async function GET(context: APIContext) {
 
   return rss({
     title: '甄仁岛·学勤网',
-    description: '智识新陈代谢与数字海岛文存 — 记录微型乌托邦治理实践、思想火种与岛民人生。',
+    description: '记录微型乌托邦治理实践、思想火种与岛民人生。本站内容完全由 AI 生成。',
     site: context.site ?? 'https://xueq.in',
     items: sortedPosts.map((post) => ({
       title: post.data.title,
