@@ -37,9 +37,10 @@ function getCategoryLabel(category: string) {
 const isPodcast = post.data.category === 'weekly_podcast';
 const podcastGuestEmail = post.data.resident_snapshot?.email;
 const podcastGuestName = post.data.resident_snapshot?.name || formatAuthorNames(authors) || '本期嘉宾';
+const podcastCoverUrl = post.data.cover_image?.trim() || '/podcast-cover.png';
 ---
 
-<Layout title={post.data.title} description={post.data.description}>
+<Layout title={post.data.title} description={post.data.description} image={isPodcast ? podcastCoverUrl : undefined}>
   <article class="max-w-none">
     <!-- 文章头部 -->
     <header class="pb-6 mb-8 border-b border-[#ece8e1] dark:border-[#26262a]">
@@ -79,23 +80,36 @@ const podcastGuestName = post.data.resident_snapshot?.name || formatAuthorNames(
     <!-- 播客播放器（甄仁茶叙音频版） -->
     {post.data.audio_url && (
       <section class="my-7 p-5 rounded-2xl bg-[#f7f4ed] dark:bg-[#18181b] border border-[#e6dfd1] dark:border-[#2a2a30] shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="text-sm font-serif font-bold text-[#221f1b] dark:text-[#f4f2ee]">
-            收听《甄仁茶叙》本期原声{post.data.audio_duration ? `（${post.data.audio_duration}）` : ''}
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <img
+            src={podcastCoverUrl}
+            alt={`《甄仁茶叙》${typeof post.data.episode === 'number' ? `第 ${post.data.episode} 期` : ''}封面`}
+            width="112"
+            height="112"
+            fetchpriority="high"
+            decoding="async"
+            class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover shrink-0 border border-[#e3dccf] dark:border-[#2e2e36] bg-[#ede7d9] dark:bg-[#232328]"
+          />
+          <div class="w-full min-w-0 flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="text-sm font-serif font-bold text-[#221f1b] dark:text-[#f4f2ee]">
+                收听《甄仁茶叙》本期原声{post.data.audio_duration ? `（${post.data.audio_duration}）` : ''}
+              </div>
+              <a href="/podcast.xml" target="_blank" rel="noopener noreferrer" class="text-xs font-serif text-amber-800 dark:text-amber-400 hover:underline">
+                播客 RSS 订阅 →
+              </a>
+            </div>
+            <audio
+              controls
+              preload="metadata"
+              aria-details="article-content"
+              src={post.data.audio_url}
+              class="w-full"
+            >
+              你的浏览器暂不支持音频播放，请直接阅读下方对话实录，或访问 <a href={post.data.audio_url}>音频文件</a>。
+            </audio>
           </div>
-          <a href="/podcast.xml" target="_blank" rel="noopener noreferrer" class="text-xs font-serif text-amber-800 dark:text-amber-400 hover:underline">
-            播客 RSS 订阅 →
-          </a>
         </div>
-        <audio
-          controls
-          preload="metadata"
-          aria-details="article-content"
-          src={post.data.audio_url}
-          class="w-full"
-        >
-          你的浏览器暂不支持音频播放，请直接阅读下方对话实录，或访问 <a href={post.data.audio_url}>音频文件</a>。
-        </audio>
       </section>
     )}
 

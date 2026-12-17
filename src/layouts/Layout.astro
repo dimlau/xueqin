@@ -2,9 +2,11 @@
 interface Props {
   title: string;
   description?: string;
+  image?: string;
 }
 
-const { title, description = '甄仁岛·学勤网 — 记录微型乌托邦治理实践、思想火种与岛民人生。' } = Astro.props;
+const { title, description = '甄仁岛·学勤网 — 记录微型乌托邦治理实践、思想火种与岛民人生。', image } = Astro.props;
+const resolvedImageUrl = image ? new URL(image, Astro.site || 'https://xueq.in').toString() : undefined;
 ---
 
 <!doctype html>
@@ -18,6 +20,12 @@ const { title, description = '甄仁岛·学勤网 — 记录微型乌托邦治�
     <link rel="alternate" type="application/rss+xml" title="甄仁茶叙 · 播客订阅" href={new URL("podcast.xml", Astro.site)} />
     <title>{title} | 甄仁岛·学勤网</title>
     <meta name="description" content={description} />
+    {resolvedImageUrl && (
+      <>
+        <meta property="og:image" content={resolvedImageUrl} />
+        <meta name="twitter:image" content={resolvedImageUrl} />
+      </>
+    )}
   </head>
   <body class="bg-[#fcfbf9] dark:bg-[#121214] text-[#2b2b2b] dark:text-[#d1d1d6] min-h-screen font-serif antialiased [text-rendering:optimizeLegibility] selection:bg-[#dfd7ca] dark:selection:bg-[#383734]">
     <div class="max-w-3xl mx-auto px-6 py-12 flex flex-col min-h-screen">

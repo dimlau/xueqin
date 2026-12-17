@@ -33,6 +33,8 @@ export async function GET(context: APIContext) {
     .map((post) => {
       const postUrl = `${siteOrigin}/blog/${post.id}/`;
       const audioUrl = post.data.audio_url!;
+      const rawCover = post.data.cover_image?.trim();
+      const episodeCoverUrl = rawCover ? new URL(rawCover, siteOrigin).toString() : coverUrl;
       const audioSize = Math.max(0, Math.round(post.data.audio_size ?? 0));
       const duration = post.data.audio_duration || '05:00';
       const guestNames = formatAuthorNames(
@@ -70,7 +72,7 @@ export async function GET(context: APIContext) {
       <itunes:duration>${escapeXml(duration)}</itunes:duration>${episodeTag}
       <itunes:episodeType>full</itunes:episodeType>
       <itunes:explicit>false</itunes:explicit>
-      <itunes:image href="${escapeXml(coverUrl)}" />${categoriesXml}
+      <itunes:image href="${escapeXml(episodeCoverUrl)}" />${categoriesXml}
       <content:encoded><![CDATA[${escapeCdata(encodedHtml)}]]></content:encoded>
     </item>`;
     })

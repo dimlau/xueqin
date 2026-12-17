@@ -40,65 +40,82 @@ const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDa
 
   {sortedPosts.length > 0 ? (
     <div class="space-y-6">
-      {sortedPosts.map((post) => {
+      {sortedPosts.map((post, idx) => {
         const authors = parseAuthors(post.data.guest_authors || post.data.guest_author);
         const guestNames = getPostContributors(post);
         const guestText = guestNames.join('、') || post.data.resident_snapshot?.name || formatAuthorNames(authors) || '甄仁岛民';
         const occupation = post.data.resident_snapshot?.occupation;
+        const coverSrc = post.data.cover_image?.trim() || '/podcast-cover.png';
         return (
           <article class="p-6 rounded-2xl bg-[#f7f4ed] dark:bg-[#18181b] border border-[#ebe5d8] dark:border-[#27272a] hover:border-amber-700/50 dark:hover:border-amber-500/50 transition">
-            <div class="flex flex-wrap items-center gap-2.5 text-[0.8rem] font-mono tracking-[0.01em] text-[#8a8a8e] mb-3">
-              {typeof post.data.episode === 'number' && post.data.episode > 0 && (
-                <span class="px-2 py-0.5 rounded font-serif text-[11px] bg-[#ece5d8] dark:bg-[#232328] text-amber-900 dark:text-amber-300">
-                  第 {post.data.episode} 期
-                </span>
-              )}
-              <time datetime={post.data.pubDate.toISOString()}>
-                {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })}
-              </time>
-              <span>·</span>
-              <span class="font-serif text-[#6c675e] dark:text-[#9d9990]">
-                嘉宾：
-                {guestNames.length > 0 ? (
-                  guestNames.map((name, idx) => (
-                    <>
-                      {idx > 0 && '、'}
-                      <a href={authorHref(name)} class="hover:text-amber-800 dark:hover:text-amber-400 hover:underline transition">{name}</a>
-                    </>
-                  ))
-                ) : (
-                  guestText
-                )}{occupation ? ` (${occupation})` : ''}
-              </span>
-              {post.data.audio_duration && (
-                <>
+            <div class="flex flex-col sm:flex-row gap-5">
+              <a href={`/blog/${post.id}`} class="shrink-0 self-start">
+                <img
+                  src={coverSrc}
+                  alt={`《甄仁茶叙》${typeof post.data.episode === 'number' ? `第 ${post.data.episode} 期` : ''}封面`}
+                  width="112"
+                  height="112"
+                  loading={idx === 0 ? undefined : 'lazy'}
+                  fetchpriority={idx === 0 ? 'high' : undefined}
+                  decoding="async"
+                  class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover border border-[#e3dccf] dark:border-[#2e2e36] bg-[#ede7d9] dark:bg-[#232328]"
+                />
+              </a>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2.5 text-[0.8rem] font-mono tracking-[0.01em] text-[#8a8a8e] mb-3">
+                  {typeof post.data.episode === 'number' && post.data.episode > 0 && (
+                    <span class="px-2 py-0.5 rounded font-serif text-[11px] bg-[#ece5d8] dark:bg-[#232328] text-amber-900 dark:text-amber-300">
+                      第 {post.data.episode} 期
+                    </span>
+                  )}
+                  <time datetime={post.data.pubDate.toISOString()}>
+                    {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })}
+                  </time>
                   <span>·</span>
-                  <span class="font-mono text-[#78716c] dark:text-[#a8a29e]">时长 {post.data.audio_duration}</span>
-                </>
-              )}
-            </div>
+                  <span class="font-serif text-[#6c675e] dark:text-[#9d9990]">
+                    嘉宾：
+                    {guestNames.length > 0 ? (
+                      guestNames.map((name, gIdx) => (
+                        <>
+                          {gIdx > 0 && '、'}
+                          <a href={authorHref(name)} class="hover:text-amber-800 dark:hover:text-amber-400 hover:underline transition">{name}</a>
+                        </>
+                      ))
+                    ) : (
+                      guestText
+                    )}{occupation ? ` (${occupation})` : ''}
+                  </span>
+                  {post.data.audio_duration && (
+                    <>
+                      <span>·</span>
+                      <span class="font-mono text-[#78716c] dark:text-[#a8a29e]">时长 {post.data.audio_duration}</span>
+                    </>
+                  )}
+                </div>
 
-            <h2 class="text-[1.15rem] sm:text-[1.3rem] font-serif font-bold text-[#1a1a1a] dark:text-white leading-[1.55] [text-wrap:balance]">
-              <a href={`/blog/${post.id}`} class="hover:text-amber-800 dark:hover:text-amber-400 transition">
-                {post.data.title}
-              </a>
-            </h2>
+                <h2 class="text-[1.15rem] sm:text-[1.3rem] font-serif font-bold text-[#1a1a1a] dark:text-white leading-[1.55] [text-wrap:balance]">
+                  <a href={`/blog/${post.id}`} class="hover:text-amber-800 dark:hover:text-amber-400 transition">
+                    {post.data.title}
+                  </a>
+                </h2>
 
-            {post.data.description && (
-              <p class="mt-3 text-[0.95rem] sm:text-[1rem] text-[#5f5b54] dark:text-[#9e9b94] font-serif leading-[1.85] tracking-[0.01em] line-clamp-2">
-                {post.data.description}
-              </p>
-            )}
+                {post.data.description && (
+                  <p class="mt-3 text-[0.95rem] sm:text-[1rem] text-[#5f5b54] dark:text-[#9e9b94] font-serif leading-[1.85] tracking-[0.01em] line-clamp-2">
+                    {post.data.description}
+                  </p>
+                )}
 
-            <div class="mt-5 pt-3 border-t border-[#ece6d8] dark:border-[#242428] flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-[#9c968a]">
-              <div class="flex flex-wrap items-center gap-2">
-                {post.data.tags.map((tag) => (
-                  <span class="font-serif">#{tag}</span>
-                ))}
+                <div class="mt-5 pt-3 border-t border-[#ece6d8] dark:border-[#242428] flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-[#9c968a]">
+                  <div class="flex flex-wrap items-center gap-2">
+                    {post.data.tags.map((tag) => (
+                      <span class="font-serif">#{tag}</span>
+                    ))}
+                  </div>
+                  <a href={`/blog/${post.id}`} class="text-amber-800 dark:text-amber-400 font-serif hover:underline">
+                    {post.data.audio_url ? '收听音频与文字实录' : '阅读文字实录'}<span class="sr-only">：{post.data.title}</span> →
+                  </a>
+                </div>
               </div>
-              <a href={`/blog/${post.id}`} class="text-amber-800 dark:text-amber-400 font-serif hover:underline">
-                {post.data.audio_url ? '收听音频与文字实录' : '阅读文字实录'}<span class="sr-only">：{post.data.title}</span> →
-              </a>
             </div>
           </article>
         );

@@ -29,67 +29,84 @@ function getCategoryLabel(category: string) {
   <section>
     {latestPosts.length > 0 ? (
       <div class="space-y-6">
-        {latestPosts.map((post) => {
+        {latestPosts.map((post, postIdx) => {
           const isChronicle = post.data.category === 'island_chronicle' || post.data.category === 'resident_spotlight';
           const isPodcast = post.data.category === 'weekly_podcast';
           const authors = parseAuthors(post.data.guest_authors || post.data.guest_author);
+          const podcastCover = post.data.cover_image?.trim() || '/podcast-cover.png';
           return (
             <article class="p-6 rounded-2xl bg-[#f7f4ed] dark:bg-[#18181b] border border-[#ebe5d8] dark:border-[#27272a] hover:border-amber-700/50 dark:hover:border-amber-500/50 transition flex flex-col justify-between">
-              <div>
-                <div class="flex flex-wrap items-center gap-2.5 text-[0.8rem] font-mono tracking-[0.01em] text-[#8a8a8e] mb-3">
-                  <span class="px-2 py-0.5 rounded font-serif text-[11px] bg-[#ece5d8] dark:bg-[#232328] text-amber-900 dark:text-amber-300">
-                    {getCategoryLabel(post.data.category)}
-                  </span>
-                  {isPodcast && typeof post.data.episode === 'number' && post.data.episode > 0 && (
-                    <span class="px-2 py-0.5 rounded font-mono text-[11px] bg-[#efe9dc] dark:bg-[#222226] text-[#6c675e] dark:text-[#a8a29e]">
-                      第 {post.data.episode} 期
+              <div class={isPodcast ? 'flex flex-col sm:flex-row gap-4' : ''}>
+                {isPodcast && (
+                  <a href={`/blog/${post.id}`} class="shrink-0 self-start">
+                    <img
+                      src={podcastCover}
+                      alt={`《甄仁茶叙》${typeof post.data.episode === 'number' ? `第 ${post.data.episode} 期` : ''}封面`}
+                      width="112"
+                      height="112"
+                      loading={postIdx === 0 ? undefined : 'lazy'}
+                      fetchpriority={postIdx === 0 ? 'high' : undefined}
+                      decoding="async"
+                      class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover border border-[#e3dccf] dark:border-[#2e2e36] bg-[#ede7d9] dark:bg-[#232328]"
+                    />
+                  </a>
+                )}
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2.5 text-[0.8rem] font-mono tracking-[0.01em] text-[#8a8a8e] mb-3">
+                    <span class="px-2 py-0.5 rounded font-serif text-[11px] bg-[#ece5d8] dark:bg-[#232328] text-amber-900 dark:text-amber-300">
+                      {getCategoryLabel(post.data.category)}
                     </span>
-                  )}
-                  <time datetime={post.data.pubDate.toISOString()}>
-                    {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })}
-                  </time>
-                  {(isChronicle || isPodcast) && authors.length > 0 && (
-                    <>
-                      <span>·</span>
-                      <span class="font-serif text-[#6c675e] dark:text-[#9d9990]">
-                        {isPodcast ? '嘉宾' : (authors.length > 1 ? '特约共创' : '特约作者')}：
-                        {authors.map((author, idx) => (
-                          <>
-                            {idx > 0 && '、'}
-                            {contributorNames.has(author) ? (
-                              <a href={authorHref(author)} class="hover:text-amber-800 dark:hover:text-amber-400 hover:underline transition">
-                                {author}
-                              </a>
-                            ) : (
-                              author
-                            )}
-                          </>
-                        ))}
-                        {authors.length === 1 && (post.data.guest_povs?.[0]?.occupation || post.data.resident_snapshot?.occupation)
-                          ? ` (${post.data.guest_povs?.[0]?.occupation || post.data.resident_snapshot?.occupation})`
-                          : ''}
+                    {isPodcast && typeof post.data.episode === 'number' && post.data.episode > 0 && (
+                      <span class="px-2 py-0.5 rounded font-mono text-[11px] bg-[#efe9dc] dark:bg-[#222226] text-[#6c675e] dark:text-[#a8a29e]">
+                        第 {post.data.episode} 期
                       </span>
-                    </>
-                  )}
-                  {isPodcast && post.data.audio_duration && (
-                    <>
-                      <span>·</span>
-                      <span class="font-mono text-[#78716c] dark:text-[#a8a29e]">时长 {post.data.audio_duration}</span>
-                    </>
+                    )}
+                    <time datetime={post.data.pubDate.toISOString()}>
+                      {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })}
+                    </time>
+                    {(isChronicle || isPodcast) && authors.length > 0 && (
+                      <>
+                        <span>·</span>
+                        <span class="font-serif text-[#6c675e] dark:text-[#9d9990]">
+                          {isPodcast ? '嘉宾' : (authors.length > 1 ? '特约共创' : '特约作者')}：
+                          {authors.map((author, idx) => (
+                            <>
+                              {idx > 0 && '、'}
+                              {contributorNames.has(author) ? (
+                                <a href={authorHref(author)} class="hover:text-amber-800 dark:hover:text-amber-400 hover:underline transition">
+                                  {author}
+                                </a>
+                              ) : (
+                                author
+                              )}
+                            </>
+                          ))}
+                          {authors.length === 1 && (post.data.guest_povs?.[0]?.occupation || post.data.resident_snapshot?.occupation)
+                            ? ` (${post.data.guest_povs?.[0]?.occupation || post.data.resident_snapshot?.occupation})`
+                            : ''}
+                        </span>
+                      </>
+                    )}
+                    {isPodcast && post.data.audio_duration && (
+                      <>
+                        <span>·</span>
+                        <span class="font-mono text-[#78716c] dark:text-[#a8a29e]">时长 {post.data.audio_duration}</span>
+                      </>
+                    )}
+                  </div>
+
+                  <h3 class="text-[1.15rem] sm:text-[1.3rem] font-serif font-bold text-[#1a1a1a] dark:text-white leading-[1.55] [text-wrap:balance]">
+                    <a href={`/blog/${post.id}`} class="hover:text-amber-800 dark:hover:text-amber-400 transition">
+                      {post.data.title}
+                    </a>
+                  </h3>
+
+                  {post.data.description && (
+                    <p class="mt-3 text-[0.95rem] sm:text-[1rem] text-[#5f5b54] dark:text-[#9e9b94] font-serif leading-[1.85] tracking-[0.01em] line-clamp-2">
+                      {post.data.description}
+                    </p>
                   )}
                 </div>
-
-                <h3 class="text-[1.15rem] sm:text-[1.3rem] font-serif font-bold text-[#1a1a1a] dark:text-white leading-[1.55] [text-wrap:balance]">
-                  <a href={`/blog/${post.id}`} class="hover:text-amber-800 dark:hover:text-amber-400 transition">
-                    {post.data.title}
-                  </a>
-                </h3>
-
-                {post.data.description && (
-                  <p class="mt-3 text-[0.95rem] sm:text-[1rem] text-[#5f5b54] dark:text-[#9e9b94] font-serif leading-[1.85] tracking-[0.01em] line-clamp-2">
-                    {post.data.description}
-                  </p>
-                )}
               </div>
 
               <div class="mt-5 pt-3 border-t border-[#ece6d8] dark:border-[#242428] flex items-center justify-between text-xs font-mono text-[#9c968a]">

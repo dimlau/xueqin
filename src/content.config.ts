@@ -17,6 +17,7 @@ const blog = defineCollection({
     audio_url: z.string().optional(),
     audio_size: z.number().optional(),
     audio_duration: z.string().optional(),
+    cover_image: z.string().optional(),
     guest_author: z.union([z.string(), z.array(z.string())]).optional(),
     guest_authors: z.array(z.string()).optional(),
     guest_povs: z.array(z.object({
