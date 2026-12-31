@@ -5,6 +5,8 @@ import { parseAuthors, formatAuthorNames, getAvatarBgClass } from '../utils/auth
 
 const posts = await getCollection('blog', ({ data }) => data.category === 'island_chronicle');
 const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const annualPosts = sortedPosts.filter((p) => p.data.chronicle_tier === 'annual');
+const regularPosts = sortedPosts.filter((p) => p.data.chronicle_tier !== 'annual');
 ---
 
 <Layout title="岛屿纪事">
@@ -13,12 +15,55 @@ const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDa
       岛屿纪事 · 岛民如是说
     </h1>
     <p class="text-sm font-serif text-[#78736a] dark:text-[#9e9a91] mt-2 leading-relaxed">
-      特约甄仁岛居民撰写的微观浮世绘。记录岛民最真实的生计、悲欢、潮汐与市井波澜。
+      年度总卷、月度总纪事与特约居民撰写的微观浮世绘。记录岛民最真实的生计、悲欢、潮汐与市井波澜。
     </p>
   </div>
 
+  {annualPosts.length > 0 && (
+    <div class="grid gap-6 mb-8">
+      {annualPosts.map((post) => (
+        <a
+          href={`/blog/${post.id}`}
+          class="group block overflow-hidden rounded-2xl bg-[#f7f4ed] dark:bg-[#18181b] border border-amber-700/35 dark:border-amber-500/35 hover:border-amber-700/70 dark:hover:border-amber-400/70 transition shadow-sm"
+        >
+          {post.data.cover_image && (
+            <div class="w-full aspect-[16/9] max-h-[300px] overflow-hidden border-b border-[#ebe5d8] dark:border-[#27272a]">
+              <img
+                src={post.data.cover_image}
+                alt={post.data.cover_caption || post.data.title}
+                class="w-full h-full object-cover group-hover:scale-[1.01] transition duration-300"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          )}
+          <div class="p-6">
+            <div class="flex items-center gap-2.5 mb-2.5 text-xs font-mono text-[#8c867a]">
+              <span class="px-2 py-0.5 rounded bg-amber-800/15 dark:bg-amber-400/15 text-amber-900 dark:text-amber-300 font-serif text-[11px] font-bold">
+                年度总卷
+              </span>
+              <span>{post.data.pubDate.toLocaleDateString('zh-CN')}</span>
+            </div>
+            <h2 class="text-[1.25rem] sm:text-[1.4rem] font-serif font-bold text-[#1f1d19] dark:text-white leading-[1.55] group-hover:text-amber-800 dark:group-hover:text-amber-400 transition">
+              {post.data.title}
+            </h2>
+            {post.data.description && (
+              <p class="mt-2.5 text-[0.92rem] text-[#635e54] dark:text-[#99958d] font-serif leading-[1.85]">
+                {post.data.description}
+              </p>
+            )}
+            <div class="mt-4 pt-3 border-t border-[#ece6d8] dark:border-[#242428] flex items-center justify-between text-xs text-amber-800 dark:text-amber-400 font-serif">
+              <span>{formatAuthorNames(parseAuthors(post.data.guest_authors || post.data.guest_author)) || '市政厅 · 公孙雅'}</span>
+              <span>展开年度总卷 →</span>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  )}
+
   <div class="grid gap-6 sm:grid-cols-2">
-    {sortedPosts.map((post) => {
+    {regularPosts.map((post) => {
       const authors = parseAuthors(post.data.guest_authors || post.data.guest_author);
       const authorText = formatAuthorNames(authors) || '甄仁岛民';
       return (

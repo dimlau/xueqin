@@ -20,12 +20,15 @@ const authors = parseAuthors(post.data.guest_authors || post.data.guest_author);
 const relatedPosts = getRelatedPosts(post, allPosts, 4);
 const contributorNames = getContributorNames(allPosts);
 
-function getCategoryLabel(category: string) {
+function getCategoryLabel(category: string, tier?: string) {
   switch (category) {
     case 'island_chronicle':
     case 'resident_spotlight':
+      if (tier === 'annual') return '年度编年史';
+      if (tier === 'monthly') return '月度编年史';
       return '岛屿纪事';
     case 'mayor_essay':
+      if (tier === 'annual') return '年度随笔';
       return '市长随笔';
     case 'weekly_podcast':
       return '甄仁茶叙';
@@ -37,16 +40,18 @@ function getCategoryLabel(category: string) {
 const isPodcast = post.data.category === 'weekly_podcast';
 const podcastGuestEmail = post.data.resident_snapshot?.email;
 const podcastGuestName = post.data.resident_snapshot?.name || formatAuthorNames(authors) || '本期嘉宾';
-const podcastCoverUrl = post.data.cover_image?.trim() || '/podcast-cover.png';
+const articleCoverUrl = post.data.cover_image?.trim() || '';
+const podcastCoverUrl = articleCoverUrl || '/podcast-cover.png';
+const ogImageUrl = isPodcast ? podcastCoverUrl : (articleCoverUrl || undefined);
 ---
 
-<Layout title={post.data.title} description={post.data.description} image={isPodcast ? podcastCoverUrl : undefined}>
+<Layout title={post.data.title} description={post.data.description} image={ogImageUrl}>
   <article class="max-w-none">
     <!-- 文章头部 -->
     <header class="pb-6 mb-8 border-b border-[#ece8e1] dark:border-[#26262a]">
       <div class="flex flex-wrap items-center gap-3 text-[0.8rem] font-mono tracking-[0.01em] text-[#8a8a8e] mb-4">
         <span class="px-2.5 py-0.5 rounded font-serif text-[11px] bg-[#ece5d8] dark:bg-[#232328] text-amber-900 dark:text-amber-300">
-          {getCategoryLabel(post.data.category)}
+          {getCategoryLabel(post.data.category, post.data.chronicle_tier)}
         </span>
         {typeof post.data.episode === 'number' && post.data.episode > 0 && (
           <>
@@ -76,6 +81,32 @@ const podcastCoverUrl = post.data.cover_image?.trim() || '/podcast-cover.png';
         </p>
       )}
     </header>
+
+    <!-- 非播客宽幅全景插画（用于年度编年史众生相长卷） -->
+    {!isPodcast && articleCoverUrl && (
+      <figure class="my-8">
+        <a
+          href={articleCoverUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block overflow-hidden rounded-2xl border border-[#e6dfd1] dark:border-[#2a2a30] bg-[#f7f4ed] dark:bg-[#18181b] shadow-sm hover:opacity-95 transition"
+          title="点击查看原图"
+        >
+          <img
+            src={articleCoverUrl}
+            alt={post.data.cover_caption || `${post.data.title} 全景插画`}
+            class="w-full h-auto object-cover"
+            loading="eager"
+            decoding="async"
+          />
+        </a>
+        {post.data.cover_caption && (
+          <figcaption class="mt-2.5 text-center text-xs font-serif text-[#78736a] dark:text-[#9e9a91] tracking-[0.02em]">
+            {post.data.cover_caption}
+          </figcaption>
+        )}
+      </figure>
+    )}
 
     <!-- 播客播放器（甄仁茶叙音频版） -->
     {post.data.audio_url && (
