@@ -41,17 +41,23 @@ npx wrangler pages deploy dist --project-name gongsunya-blog
 ├── public/
 │   └── favicon.svg       # 站点图标
 ├── src/
-│   ├── components/       # Astro 组件 (如 IslandStatusBadge)
 │   ├── content/
 │   │   └── blog/         # Markdown 文章存放目录
 │   ├── layouts/          # 全局页面布局 (Layout.astro)
-│   ├── pages/            # 页面路由 (首页、岛屿纪事、个人随笔、关于本站)
+│   ├── pages/            # 页面路由 (首页、岛屿纪事、个人随笔、甄仁茶叙、作者、RSS/播客订阅)
+│   │   ├── authors/
+│   │   │   ├── index.astro     # 作者列表页
+│   │   │   └── [name].astro    # 作者详情页
 │   │   ├── blog/
 │   │   │   └── [...slug].astro # 动态文章详情页
 │   │   ├── about.astro         # 关于本站 (发刊词)
 │   │   ├── chronicle.astro     # 岛屿纪事
 │   │   ├── essays.astro        # 个人随笔
-│   │   └── index.astro         # 首页 (最新文存与全站导览)
+│   │   ├── teachat.astro       # 甄仁茶叙
+│   │   ├── index.astro         # 首页 (最新文存与全站导览)
+│   │   ├── rss.xml.ts          # RSS 订阅源
+│   │   └── podcast.xml.ts      # 播客 RSS 订阅源
+│   ├── utils/            # 作者、标签与贡献者辅助函数
 │   └── content.config.ts # Astro 5 强类型 Content Collections 配置
 ├── astro.config.mjs
 ├── tailwind.config.mjs
