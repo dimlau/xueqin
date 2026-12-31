@@ -46,7 +46,7 @@ export async function GET(context: APIContext) {
       const summary = post.data.description || post.data.title;
 
       const emailHtml = post.data.resident_snapshot?.email
-        ? `<p>✉️ 给本期嘉宾 ${escapeXml(guestLabel)} 写信：<a href="mailto:${escapeXml(post.data.resident_snapshot.email)}">${escapeXml(post.data.resident_snapshot.email)}</a>（首次来信的岛外朋友，请先给 <a href="mailto:new@digg.cafe">new@digg.cafe</a> 发信，标题注明【注册用户名 你的称呼】激活通行证）。</p>`
+        ? `<p>✉️ 给本期嘉宾 ${escapeXml(guestLabel)} 写信：<a href="mailto:${escapeXml(post.data.resident_snapshot.email)}">${escapeXml(post.data.resident_snapshot.email)}</a></p>`
         : '';
       const encodedHtml = `<p>${escapeXml(summary)}</p>${emailHtml}<p><a href="${escapeXml(postUrl)}">前往学勤网查看完整对话实录与延伸导览 →</a></p>`;
 
